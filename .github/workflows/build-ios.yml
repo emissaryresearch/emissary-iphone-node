@@ -49,3 +49,40 @@ jobs:
           path: |
             EmissaryNode.ipa
             EmissaryNode.ipa.sha256
+      # --- Worker Bee edition (public version). Built after EMISSARY's app is packaged and uploaded,
+      # --- and allowed to fail without affecting it.
+      - name: Build the Worker Bee edition (unsigned)
+        continue-on-error: true
+        run: |
+          xcodebuild -project EmissaryNode.xcodeproj -scheme WorkerBeeNode -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build-wb \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -30
+          rm -rf Payload && mkdir -p Payload && cp -R build-wb/Build/Products/Release-iphoneos/WorkerBeeNode.app Payload/
+          zip -qry WorkerBee.ipa Payload
+          shasum -a 256 WorkerBee.ipa | tee WorkerBee.ipa.sha256
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: WorkerBee-ipa
+          if-no-files-found: ignore
+          path: |
+            WorkerBee.ipa
+            WorkerBee.ipa.sha256
+      # --- EMISSARY Face app (full-screen face, native voice and ears). Allowed to fail without affecting the others.
+      - name: Build the EMISSARY Face app (unsigned - AltStore signs it)
+        continue-on-error: true
+        run: |
+          xcodebuild -project EmissaryNode.xcodeproj -target EmissaryFace -configuration Release \
+            -sdk iphoneos SYMROOT="$PWD/build-face" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -60
+          mkdir -p FacePayload/Payload && cp -R build-face/Release-iphoneos/EmissaryFace.app FacePayload/Payload/
+          (cd FacePayload && zip -qry ../EmissaryFace.ipa Payload)
+          shasum -a 256 EmissaryFace.ipa | tee EmissaryFace.ipa.sha256
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: EmissaryFace-ipa
+          if-no-files-found: ignore
+          path: |
+            EmissaryFace.ipa
+            EmissaryFace.ipa.sha256
