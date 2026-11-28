@@ -48,3 +48,27 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIApplicationSupportsIndirectInputEvents: true
         ITSAppUsesNonExemptEncryption: false
+  EmissaryFace:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources: [EmissaryFace]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.emissary.face
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: EmissaryFace/Info.plist
+      properties:
+        CFBundleDisplayName: EMISSARY
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        NSMicrophoneUsageDescription: "EMISSARY listens when you tap its face, so you can talk to it."
+        NSSpeechRecognitionUsageDescription: "Your words are turned into text so EMISSARY can answer you."
+        NSCameraUsageDescription: "Optional eyes: EMISSARY's face can look toward movement. Frames never leave the device."
+        ITSAppUsesNonExemptEncryption: false
