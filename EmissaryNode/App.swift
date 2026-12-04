@@ -5,8 +5,35 @@ import SwiftUI
 @main
 struct EmissaryNodeApp: App {
     @StateObject private var worker = WorkerService()
+    // Mobile V4 (docs/mobile_v4/10_DESIGN_DECISIONS_FOR_BRIDGE.md D3): a separate state object,
+    // never touching WorkerService/ModelStore above - "don't rewrite the research node."
+    @StateObject private var perceptionState = PerceptionAppState()
     var body: some Scene {
-        WindowGroup { ContentView().environmentObject(worker).environmentObject(worker.models) }
+        WindowGroup {
+            RootTabs()
+                .environmentObject(worker).environmentObject(worker.models)
+                .environmentObject(perceptionState)
+        }
+    }
+}
+
+/// D3: "Tabs: Research Node | Perception | Talk | Status." Research Node is the EXISTING
+/// ContentView below, completely unchanged and never gated behind V4 pairing (D4: this phone
+/// stays the default web-research node regardless of perception/pairing state).
+struct RootTabs: View {
+    @EnvironmentObject var perceptionState: PerceptionAppState
+
+    var body: some View {
+        TabView {
+            ContentView()
+                .tabItem { Label("Research Node", systemImage: "antenna.radiowaves.left.and.right") }
+            PerceptionSessionView(state: perceptionState)
+                .tabItem { Label("Perception", systemImage: "eye") }
+            TalkTabView(state: perceptionState)
+                .tabItem { Label("Talk", systemImage: "mic") }
+            PerceptionStatusView(state: perceptionState)
+                .tabItem { Label("Status", systemImage: "gauge") }
+        }
     }
 }
 

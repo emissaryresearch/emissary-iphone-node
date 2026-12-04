@@ -27,6 +27,12 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIApplicationSupportsIndirectInputEvents: true
         ITSAppUsesNonExemptEncryption: false
+        # Mobile V4 (D3/D8) additions - Perception/Talk tabs, LAN fallback (D5):
+        NSLocationWhenInUseUsageDescription: "EMISSARY uses your location, only while the app is open, as part of an active perception session."
+        NSLocalNetworkUsageDescription: "EMISSARY reaches the Supervisor on your home network when it's not reachable over Tailscale."
+        NSMicrophoneUsageDescription: "EMISSARY uses the microphone only while you hold the Talk button, to send your words to HERMES."
+        NSSpeechRecognitionUsageDescription: "EMISSARY transcribes your speech locally on this device for the Talk tab - audio itself never leaves the phone."
+        NSCameraUsageDescription: "EMISSARY uses the camera for on-device perception (objects, people, scene) while a perception session is active. Nothing is uploaded as raw video."
   WorkerBeeNode:
     type: application
     platform: iOS
@@ -72,3 +78,30 @@ targets:
         NSSpeechRecognitionUsageDescription: "Your words are turned into text so EMISSARY can answer you."
         NSCameraUsageDescription: "Optional eyes: EMISSARY's face can look toward movement. Frames never leave the device."
         ITSAppUsesNonExemptEncryption: false
+  # Mobile V4 (docs/mobile_v4/10_DESIGN_DECISIONS_FOR_BRIDGE.md, build order step 3): unit tests
+  # for the new pure-logic V4 modules only (envelope encoding, governor transitions, queue
+  # bounds, failover order - file 10 section 3's own test list). Deliberately does NOT depend
+  # on the EmissaryNode/WorkerBeeNode app targets - those link llama.xcframework, which is built
+  # device-only (ios-device) and would fail to run on an iOS Simulator, where unit tests run.
+  # Compiles the same V4 source files directly instead, so `xcodebuild test` works on CI's
+  # simulator without needing the llama.cpp build step at all.
+  EmissaryNodeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - EmissaryNode/Core
+      - EmissaryNode/Sensors
+      - EmissaryNode/Mobility
+      - EmissaryNodeTests
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: "YES"
+
+schemes:
+  EmissaryNodeTests:
+    build:
+      targets:
+        EmissaryNodeTests: all
+    test:
+      targets:
+        - EmissaryNodeTests
