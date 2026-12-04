@@ -33,6 +33,21 @@ jobs:
         run: ./build-xcframework.sh ios-device
       - name: Generate the Xcode project
         run: brew install xcodegen && xcodegen generate
+      # Mobile V4 (docs/mobile_v4/10_DESIGN_DECISIONS_FOR_BRIDGE.md build order step 3):
+      # "CI must: build, run unit tests on an iOS Simulator, upload the .ipa as an artifact,
+      # and print the Xcode/SDK version." Runs BEFORE the slow llama.cpp-dependent device build
+      # below, on a Simulator destination - EmissaryNodeTests has no llama.xcframework
+      # dependency (see project.yml's own comment on that target), so this step never needs the
+      # cached/rebuilt llama.cpp framework at all and gives fast feedback on just the new code.
+      - name: Print Xcode and SDK version
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+      - name: Run Mobile V4 unit tests on an iOS Simulator
+        run: |
+          DEVICE=$(xcrun simctl list devices available | grep -m1 "iPhone" | sed -E 's/^[[:space:]]*(.*) \(.*/\1/')
+          xcodebuild test -project EmissaryNode.xcodeproj -scheme EmissaryNodeTests \
+            -destination "platform=iOS Simulator,name=$DEVICE" CODE_SIGNING_ALLOWED=NO
       - name: Build the app (unsigned - AltStore signs it)
         run: |
           xcodebuild -project EmissaryNode.xcodeproj -scheme EmissaryNode -configuration Release \

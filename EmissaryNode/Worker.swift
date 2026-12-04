@@ -88,6 +88,10 @@ struct SupervisorClient {
         @unknown default: thermal = "unknown"
         }
         health["thermal"] = thermal
+        // Mobile V4 (D4): report reduced research capacity while a perception session is
+        // active, so the Supervisor overflows research to other phones under the existing
+        // mobiles-first policy - set by Perception/PerceptionCapacityBridge.swift, nowhere else.
+        if PerceptionCapacityBridge.isReduced { health["research_capacity"] = "reduced" }
         // Protect the phone: when it runs hot (serious/critical) or is critically low on battery
         // and unplugged, report unhealthy so the Supervisor stops sending it research until it
         // cools or charges. It rejoins automatically on the next healthy heartbeat.
